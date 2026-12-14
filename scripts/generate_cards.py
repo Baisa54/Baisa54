@@ -423,7 +423,6 @@ def render_hero(lang: str, t: dict[str, object]) -> str:
     c = COPY[lang]
     eyebrow = escape(str(c["eyebrow"]))
     subtitle = escape(str(c["subtitle"]))
-    meta = [escape(m) for m in c["meta"]]  # type: ignore[attr-defined]
     h = 286.0
 
     surface = str(t["surface"])
@@ -491,7 +490,7 @@ def render_hero(lang: str, t: dict[str, object]) -> str:
 <rect class="dx" {delay(0.55)} x="42" y="236" width="156" height="1.5" rx="0.75" fill="{celeste}" opacity="0.75"/>
 <text class="r" {delay(0.42)} x="44" y="264" font-family="{SANS}" font-size="15.5" fill="{ink_soft}">{subtitle}</text>
 <g class="f" {delay(0.35)}>
-  <g transform="translate(724 118)">
+  <g transform="translate(716 154) scale(1.18)">
     <line class="df" x1="-52.5" y1="-12.8" x2="-82" y2="-20" stroke="{celeste}" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 5"/>
     <circle class="live" style="animation-delay:0.2s" cx="-82" cy="-20" r="2.5" fill="{celeste}"/>
     <line class="df" style="animation-delay:-0.7s" x1="-49.8" y1="20.8" x2="-72" y2="30" stroke="{celeste}" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 5"/>
@@ -515,12 +514,6 @@ def render_hero(lang: str, t: dict[str, object]) -> str:
       <circle cx="0" cy="0" r="2.2" fill="{celeste}"/>
     </g>
   </g>
-</g>
-<g class="f" {delay(0.45)}>
-  <line class="dx" {delay(0.45)} x1="684" y1="194" x2="836" y2="194" stroke="{rule}" stroke-width="1"/>
-  <text x="836" y="216" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{muted}">{meta[0]}</text>
-  <text x="836" y="238" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{muted}">{meta[1]}</text>
-  <text x="836" y="260" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{muted}">{meta[2]}</text>
 </g>
 """
     return svg(
