@@ -270,6 +270,7 @@ STACK_ROWS: dict[str, list[tuple[str, list[tuple[str, str, str | None]]]]] = {
             [
                 ("postgresql", "PostgreSQL", None),
                 ("mysql", "MySQL", None),
+                ("firebird", "Firebird", None),
                 ("rabbitmq", "RabbitMQ", None),
                 ("docker", "Docker", None),
                 ("kubernetes", "Kubernetes", None),
@@ -314,6 +315,7 @@ STACK_ROWS: dict[str, list[tuple[str, list[tuple[str, str, str | None]]]]] = {
             [
                 ("postgresql", "PostgreSQL", None),
                 ("mysql", "MySQL", None),
+                ("firebird", "Firebird", None),
                 ("rabbitmq", "RabbitMQ", None),
                 ("docker", "Docker", None),
                 ("kubernetes", "Kubernetes", None),
