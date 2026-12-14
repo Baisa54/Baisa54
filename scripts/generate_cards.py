@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
-Render the profile README's cards as animated editorial SVGs into cards/.
+Render the profile README's cards as adaptive Dark/Light animated SVGs into cards/.
 
-Design: "Paper & Ink", inspired by Swiss editorial Bento layouts:
-matte warm paper (#f3f3f1), pure ink (#111111), flat signature accents,
-embedded SIL OFL fonts (Instrument Serif, Geist, Geist Mono), and clean
-CSS/SMIL motion inside standalone SVGs.
+Design: "Editorial Celeste" — matte celeste-slate on GitHub Dark, soft sky-tinted
+paper on GitHub Light, embedded SIL OFL fonts (Instrument Serif, Geist, Geist Mono),
+and choreographed time-based CSS + SMIL animations inside standalone SVGs.
 """
 
 from __future__ import annotations
@@ -24,21 +23,61 @@ ASSETS_DIR = ROOT / "assets"
 FONTS_DIR = ROOT / "fonts"
 CARDS_DIR = ROOT / "cards"
 
-# ---- Editorial Paper & Ink palette ------------------------------------------
-PAPER = "#f3f3f1"
-INK = "#111111"
-INK_SOFT = "#3a3a3c"
-MUTED = "#6e6e73"
-RULE = "#dcdcd7"
-SEP = "#b0b0aa"
-
-ACCENT_HERO = "#c98a14"
-COLOR_DMAI = "#d9483b"
-COLOR_MOLINO = "#1f7a4c"
-COLOR_CHAMPAGNE = "#d99b16"
+# ---- Adaptive Editorial Celeste palette -------------------------------------
+THEMES: dict[str, dict[str, object]] = {
+    "dark": {
+        "surface": "#15202e",
+        "ink": "#edf6ff",
+        "ink_soft": "#a6bed4",
+        "muted": "#6e8aa6",
+        "rule": "#243548",
+        "sep": "#3a5169",
+        "celeste": "#38bdf8",
+        "celeste_soft": "#7dd3fc",
+        "sheen_color": "#7dd3fc",
+        "sheen_opacity": "0.11",
+        "title_fg": "#edf6ff",
+        "title_italic": "#38bdf8",
+        "dmai_tile": "#0d141d",
+        "btn_bg": "#38bdf8",
+        "btn_fg": "#0b1622",
+        "btn_arrow": "#0b1622",
+        "btn_sheen": "#ffffff",
+        "btn_sheen_opacity": "0.26",
+        "proj_colors": {
+            "dmai": "#f06553",
+            "molino": "#34d399",
+            "champagne": "#f5c84c",
+        },
+    },
+    "light": {
+        "surface": "#eaf4fc",
+        "ink": "#0d1b2a",
+        "ink_soft": "#334e68",
+        "muted": "#627d98",
+        "rule": "#cbe0f2",
+        "sep": "#9bb8d3",
+        "celeste": "#0284c7",
+        "celeste_soft": "#38bdf8",
+        "sheen_color": "#ffffff",
+        "sheen_opacity": "0.45",
+        "title_fg": "#0d1b2a",
+        "title_italic": "#0284c7",
+        "dmai_tile": "#0f172a",
+        "btn_bg": "#0c3554",
+        "btn_fg": "#eaf4fc",
+        "btn_arrow": "#7dd3fc",
+        "btn_sheen": "#7dd3fc",
+        "btn_sheen_opacity": "0.16",
+        "proj_colors": {
+            "dmai": "#d9483b",
+            "molino": "#15803d",
+            "champagne": "#ca8a04",
+        },
+    },
+}
 
 W = 880.0
-GAP = 12.0
 TILE_W = W / 3.0 - 8.0  # 285.333... (two 12px gutters flush with 880px)
 
 SERIF = "'Instrument Serif', Georgia, serif"
@@ -56,14 +95,53 @@ FONT_FILES: dict[str, tuple[str, str, int, str]] = {
 BASE_CSS = """
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(3px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
+@keyframes drawx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes arrowin{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes live{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes ring{0%{opacity:.55;transform:scale(.4)}75%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes sheen{0%{transform:translateX(-260px) skewX(-22deg)}26%,100%{transform:translateX(460px) skewX(-22deg)}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(3.5px)}}
 @keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(2.5px,-2.5px)}}
+@keyframes drop1{
+  0%{opacity:0;transform:translate(0,-6px)}
+  15%{opacity:1;transform:translate(0,0)}
+  40%{transform:translate(-10px,15px)}
+  68%{opacity:1;transform:translate(-18px,30px)}
+  85%,100%{opacity:0;transform:translate(-18px,36px)}
+}
+@keyframes drop2{
+  0%{opacity:0;transform:translate(0,-6px)}
+  15%{opacity:1;transform:translate(0,0)}
+  40%{transform:translate(10px,15px)}
+  68%{opacity:1;transform:translate(0,30px)}
+  85%,100%{opacity:0;transform:translate(0,36px)}
+}
+@keyframes drop3{
+  0%{opacity:0;transform:translate(0,-6px)}
+  15%{opacity:1;transform:translate(0,0)}
+  40%{transform:translate(10px,15px)}
+  68%{opacity:1;transform:translate(18px,30px)}
+  85%,100%{opacity:0;transform:translate(18px,36px)}
+}
 .r{opacity:0;animation:rise .75s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
 .f{opacity:0;animation:fade .8s ease-out both}
+.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s ease-out both}
+.dx{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:drawx .8s cubic-bezier(.2,.7,.2,1) both}
+.ai{opacity:0;transform-box:fill-box;animation:arrowin .6s cubic-bezier(.2,.7,.2,1) both}
+.live{animation:live 2.4s ease-in-out infinite}
+.rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 4.8s ease-out infinite}
+.fl{transform-box:fill-box;animation:float 4.2s ease-in-out infinite}
+.sh{transform-box:fill-box;animation:sheen 6.5s ease-in-out infinite}
 .n{transform-box:fill-box;animation:nudge 2s ease-in-out infinite}
 .nu{transform-box:fill-box;animation:nudgeup 2s ease-in-out infinite}
+.d1{opacity:0;animation:drop1 3.6s ease-in infinite}
+.d2{opacity:0;animation:drop2 3.6s ease-in infinite}
+.d3{opacity:0;animation:drop3 3.6s ease-in infinite}
 @media (prefers-reduced-motion:reduce){
-  .r,.f,.n,.nu{animation:none!important;opacity:1!important;transform:none!important}
+  .r,.f,.p,.dx,.ai,.live,.fl,.n,.nu{animation:none!important;opacity:1!important;transform:none!important}
+  .rg,.sh,.d1,.d2,.d3{display:none}
 }
 """
 
@@ -84,21 +162,18 @@ COPY: dict[str, dict[str, object]] = {
                 "title": "DM-AI",
                 "desc": "Dungeon Master multi-agente con dado d20.",
                 "meta": "CACIC 2026  ·  github pages",
-                "color": COLOR_DMAI,
             },
             {
                 "slug": "molino",
                 "title": "El Molino",
                 "desc": "Juego Nine Men's Morris con IA y PvP.",
                 "meta": "Java + React  ·  github pages",
-                "color": COLOR_MOLINO,
             },
             {
                 "slug": "champagne",
                 "title": "Copas de Champagne",
                 "desc": "Tablero de Galton y simulación Monte Carlo.",
                 "meta": "Python + Canvas  ·  github pages",
-                "color": COLOR_CHAMPAGNE,
             },
         ],
     },
@@ -118,21 +193,18 @@ COPY: dict[str, dict[str, object]] = {
                 "title": "DM-AI",
                 "desc": "Multi-agent AI Dungeon Master with d20 rolls.",
                 "meta": "CACIC 2026  ·  github pages",
-                "color": COLOR_DMAI,
             },
             {
                 "slug": "molino",
                 "title": "El Molino",
                 "desc": "Nine Men's Morris with AI & live PvP.",
                 "meta": "Java + React  ·  github pages",
-                "color": COLOR_MOLINO,
             },
             {
                 "slug": "champagne",
                 "title": "Champagne Glasses",
                 "desc": "Galton Board & Monte Carlo simulation.",
                 "meta": "Python + Canvas  ·  github pages",
-                "color": COLOR_CHAMPAGNE,
             },
         ],
     },
@@ -232,41 +304,54 @@ def champagne_icon(x: int, y: int, size: int = 66) -> str:
         '<polygon points="14,42 19,51 9,51" fill="#f7de8a"/>'
         '<polygon points="32,42 37,51 27,51" fill="#e08a44"/>'
         '<polygon points="50,42 55,51 45,51" fill="#f7de8a"/>'
+        '<circle class="d1" style="animation-delay:0.2s" cx="32" cy="10" r="2.4" fill="#f7de8a"/>'
+        '<circle class="d2" style="animation-delay:1.4s" cx="32" cy="10" r="2.4" fill="#f5c84c"/>'
+        '<circle class="d3" style="animation-delay:2.6s" cx="32" cy="10" r="2.4" fill="#f7de8a"/>'
         "</g>"
     )
 
 
-def render_hero(lang: str) -> str:
+def render_hero(lang: str, t: dict[str, object]) -> str:
     c = COPY[lang]
     eyebrow = escape(str(c["eyebrow"]))
     subtitle = escape(str(c["subtitle"]))
     meta = [escape(m) for m in c["meta"]]  # type: ignore[attr-defined]
     h = 286.0
 
+    surface = str(t["surface"])
+    ink = str(t["ink"])
+    ink_soft = str(t["ink_soft"])
+    muted = str(t["muted"])
+    rule = str(t["rule"])
+    celeste = str(t["celeste"])
+
     body = f"""
 <defs>
   <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
-    <stop offset="0" stop-color="{INK}"/><stop offset=".42" stop-color="{INK}"/>
-    <stop offset=".5" stop-color="{ACCENT_HERO}"/><stop offset=".58" stop-color="{INK}"/>
-    <stop offset="1" stop-color="{INK}"/>
+    <stop offset="0" stop-color="{ink}"/><stop offset=".42" stop-color="{ink}"/>
+    <stop offset=".5" stop-color="{celeste}"/><stop offset=".58" stop-color="{ink}"/>
+    <stop offset="1" stop-color="{ink}"/>
     <animateTransform attributeName="gradientTransform" type="translate" values="-600 0;600 0;600 0"
-      keyTimes="0;.45;1" dur="7s" begin="1.4s" repeatCount="indefinite"/>
+      keyTimes="0;.45;1" dur="6s" begin="1.2s" repeatCount="indefinite"/>
   </linearGradient>
 </defs>
-<rect width="{W:.0f}" height="{h:.0f}" rx="14" fill="{PAPER}"/>
+<rect width="{W:.0f}" height="{h:.0f}" rx="14" fill="{surface}"/>
+<rect class="dx" {delay(0.05)} x="44" y="16" width="64" height="2" rx="1" fill="{celeste}"/>
 <g class="f" {delay(0.0)}>
-  <rect x="44" y="33" width="8" height="8" rx="2" fill="{ACCENT_HERO}"/>
-  <text x="60" y="41" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{MUTED}">{eyebrow}</text>
-  <text x="836" y="41" text-anchor="end" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{MUTED}">BAISA54</text>
+  <rect class="live" x="44" y="33" width="8" height="8" rx="2" fill="{celeste}"/>
+  <text x="60" y="41" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{muted}">{eyebrow}</text>
+  <text x="814" y="41" text-anchor="end" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{muted}">BAISA54</text>
+  <circle class="rg" cx="830" cy="37" r="4" fill="none" stroke="{celeste}" stroke-width="1.4"/>
+  <circle class="live" cx="830" cy="37" r="3" fill="{celeste}"/>
 </g>
-<text class="r" {delay(0.12)} x="40" y="144" font-family="{SERIF}" font-size="96" letter-spacing="-2.2" fill="{INK}">Salvador</text>
+<text class="r" {delay(0.12)} x="40" y="144" font-family="{SERIF}" font-size="96" letter-spacing="-2.2" fill="{ink}">Salvador</text>
 <text class="r" {delay(0.24)} x="40" y="224" font-family="{SERIF}" font-style="italic" font-size="96" letter-spacing="-2.2" fill="url(#shine)">Baez</text>
-<text class="r" {delay(0.38)} x="44" y="260" font-family="{SANS}" font-size="15.5" fill="{INK_SOFT}">{subtitle}</text>
+<text class="r" {delay(0.38)} x="44" y="260" font-family="{SANS}" font-size="15.5" fill="{ink_soft}">{subtitle}</text>
 <g class="f" {delay(0.45)}>
-  <line x1="684" y1="194" x2="836" y2="194" stroke="{RULE}" stroke-width="1"/>
-  <text x="836" y="216" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{MUTED}">{meta[0]}</text>
-  <text x="836" y="238" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{MUTED}">{meta[1]}</text>
-  <text x="836" y="260" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{MUTED}">{meta[2]}</text>
+  <line class="dx" {delay(0.45)} x1="684" y1="194" x2="836" y2="194" stroke="{rule}" stroke-width="1"/>
+  <text x="836" y="216" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{muted}">{meta[0]}</text>
+  <text x="836" y="238" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{muted}">{meta[1]}</text>
+  <text x="836" y="260" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{muted}">{meta[2]}</text>
 </g>
 """
     return svg(
@@ -279,14 +364,15 @@ def render_hero(lang: str) -> str:
     )
 
 
-def render_section_title(lang: str, theme: str) -> str:
+def render_section_title(lang: str, t: dict[str, object]) -> str:
     c = COPY[lang]
     lead = escape(str(c["section_lead"]))
     ital = escape(str(c["section_italic"]))
-    fg = "#e6edf3" if theme == "dark" else INK
+    fg = str(t["title_fg"])
+    ital_fg = str(t["title_italic"])
     body = (
         f'<text class="r" {delay(0.55)} x="2" y="40" font-family="{SERIF}" font-size="34" fill="{fg}">'
-        f'{lead} <tspan font-style="italic">{ital}</tspan></text>'
+        f'{lead} <tspan font-style="italic" fill="{ital_fg}">{ital}</tspan></text>'
     )
     return svg(W, 54.0, body, ["serif", "serif-i"], f"{lead} {ital}", bottom=2.0)
 
@@ -295,41 +381,68 @@ def render_project_card(
     pos: int,
     proj: dict[str, str],
     logo_uri: str | None,
+    t: dict[str, object],
 ) -> str:
     slug = proj["slug"]
     title = escape(proj["title"])
     desc_lines = wrap(proj["desc"], 33)
     meta = escape(proj["meta"])
-    color = proj["color"]
+    proj_colors = t["proj_colors"]  # type: ignore[assignment]
+    color = str(proj_colors[slug])  # type: ignore[index]
+
+    surface = str(t["surface"])
+    ink = str(t["ink"])
+    ink_soft = str(t["ink_soft"])
+    muted = str(t["muted"])
+    celeste = str(t["celeste"])
+    sheen_color = str(t["sheen_color"])
+    sheen_opacity = str(t["sheen_opacity"])
+    dmai_tile = str(t["dmai_tile"])
+
     h = 224.0
     d_base = 0.65 + pos * 0.12
+    sheen_delay = 1.6 + pos * 0.7
+    float_delay = pos * 0.6
 
     if slug == "dmai":
-        logo_svg = (
-            '<rect x="22" y="22" width="66" height="66" rx="14" fill="#15171c"/>'
+        logo_inner = (
+            f'<rect x="22" y="22" width="66" height="66" rx="14" fill="{dmai_tile}"/>'
             f'<image x="27" y="27" width="56" height="56" href="{logo_uri}" preserveAspectRatio="xMidYMid meet"/>'
         )
     elif slug == "molino":
-        logo_svg = (
+        logo_inner = (
             f'<image x="22" y="22" width="66" height="66" href="{logo_uri}" preserveAspectRatio="xMidYMid meet"/>'
         )
     else:
-        logo_svg = champagne_icon(22, 22, 66)
+        logo_inner = champagne_icon(22, 22, 66)
 
     desc_svg = "".join(
-        f'<text x="22" y="{150 + i * 20}" font-family="{SANS}" font-size="13.5" fill="{INK_SOFT}">{escape(line)}</text>'
+        f'<text x="22" y="{150 + i * 20}" font-family="{SANS}" font-size="13.5" fill="{ink_soft}">{escape(line)}</text>'
         for i, line in enumerate(desc_lines)
     )
 
     body = f"""
-<rect width="{TILE_W:.3f}" height="{h:.0f}" rx="14" fill="{PAPER}"/>
+<defs>
+  <clipPath id="cardClip"><rect width="{TILE_W:.3f}" height="{h:.0f}" rx="14"/></clipPath>
+  <linearGradient id="sheenGrad" x1="0" x2="1">
+    <stop offset="0" stop-color="{sheen_color}" stop-opacity="0"/>
+    <stop offset=".5" stop-color="{sheen_color}" stop-opacity="{sheen_opacity}"/>
+    <stop offset="1" stop-color="{sheen_color}" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<g clip-path="url(#cardClip)">
+  <rect width="{TILE_W:.3f}" height="{h:.0f}" fill="{surface}"/>
+  <rect class="sh" style="animation-delay:{sheen_delay:.2f}s" x="0" y="-20" width="110" height="{h + 40:.0f}" fill="url(#sheenGrad)" transform="translate(-260 0)"/>
+</g>
 <g class="r" {delay(d_base)}>
-  {logo_svg}
-  <text class="nu" {delay(d_base + 0.6)} x="263" y="38" text-anchor="end" font-family="{MONO}" font-size="15" fill="{MUTED}">&#8599;</text>
-  <rect x="22" y="114" width="8" height="8" rx="2" fill="{color}"/>
-  <text x="38" y="124" font-family="{SANS}" font-weight="600" font-size="18" letter-spacing="-0.2" fill="{INK}">{title}</text>
+  <g class="fl" style="animation-delay:{float_delay:.2f}s">
+    {logo_inner}
+  </g>
+  <text class="nu" {delay(d_base + 0.6)} x="263" y="38" text-anchor="end" font-family="{MONO}" font-size="15" fill="{celeste}">&#8599;</text>
+  <rect class="p" {delay(d_base + 0.15)} x="22" y="114" width="8" height="8" rx="2" fill="{color}"/>
+  <text x="38" y="124" font-family="{SANS}" font-weight="600" font-size="18" letter-spacing="-0.2" fill="{ink}">{title}</text>
   {desc_svg}
-  <text x="22" y="204" font-family="{MONO}" font-size="11" fill="{MUTED}">{meta}</text>
+  <text x="22" y="204" font-family="{MONO}" font-size="11" fill="{muted}">{meta}</text>
 </g>
 """
     return svg(
@@ -344,14 +457,35 @@ def render_project_card(
     )
 
 
-def render_repo_button(pos: int) -> str:
+def render_repo_button(pos: int, t: dict[str, object]) -> str:
     h = 42.0
     d_base = 0.75 + pos * 0.12
+    sheen_delay = 1.8 + pos * 0.7
+
+    btn_bg = str(t["btn_bg"])
+    btn_fg = str(t["btn_fg"])
+    btn_arrow = str(t["btn_arrow"])
+    btn_sheen = str(t["btn_sheen"])
+    btn_sheen_opacity = str(t["btn_sheen_opacity"])
+
     body = f"""
-<rect width="{TILE_W:.3f}" height="{h:.0f}" rx="10" fill="{INK}"/>
+<defs>
+  <clipPath id="btnClip"><rect width="{TILE_W:.3f}" height="{h:.0f}" rx="10"/></clipPath>
+  <linearGradient id="btnSheen" x1="0" x2="1">
+    <stop offset="0" stop-color="{btn_sheen}" stop-opacity="0"/>
+    <stop offset=".5" stop-color="{btn_sheen}" stop-opacity="{btn_sheen_opacity}"/>
+    <stop offset="1" stop-color="{btn_sheen}" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<g clip-path="url(#btnClip)">
+  <rect width="{TILE_W:.3f}" height="{h:.0f}" fill="{btn_bg}"/>
+  <rect class="sh" style="animation-delay:{sheen_delay:.2f}s" x="0" y="-10" width="90" height="{h + 20:.0f}" fill="url(#btnSheen)" transform="translate(-260 0)"/>
+</g>
 <g class="r" {delay(d_base)}>
-  <text x="22" y="25.5" font-family="{SANS}" font-weight="600" font-size="13" fill="{PAPER}">Repo</text>
-  <text class="n" {delay(d_base + 0.6)} x="263" y="25.5" text-anchor="end" font-family="{MONO}" font-size="14" fill="{PAPER}">&#8594;</text>
+  <text x="22" y="25.5" font-family="{SANS}" font-weight="600" font-size="13" fill="{btn_fg}">Repo</text>
+  <g class="ai" {delay(d_base + 0.25)}>
+    <text class="n" {delay(d_base + 0.6)} x="263" y="25.5" text-anchor="end" font-family="{MONO}" font-size="14" fill="{btn_arrow}">&#8594;</text>
+  </g>
 </g>
 """
     return svg(
@@ -366,20 +500,45 @@ def render_repo_button(pos: int) -> str:
     )
 
 
-def render_stack_bar() -> str:
+def render_stack_bar(t: dict[str, object]) -> str:
     h = 84.0
+    surface = str(t["surface"])
+    ink = str(t["ink"])
+    muted = str(t["muted"])
+    sep = str(t["sep"])
+    celeste = str(t["celeste"])
+    celeste_soft = str(t["celeste_soft"])
+
     parts: list[str] = []
     for i, item in enumerate(STACK_ITEMS):
         if i > 0:
-            parts.append(f'<tspan fill="{SEP}">  /  </tspan>')
-        parts.append(escape(item))
+            parts.append(f'<tspan fill="{sep}">  /  </tspan>')
+        parts.append(
+            f'<tspan class="f" style="animation-delay:{1.05 + i * 0.08:.2f}s">{escape(item)}</tspan>'
+        )
     line_markup = "".join(parts)
 
     body = f"""
-<rect width="{W:.0f}" height="{h:.0f}" rx="14" fill="{PAPER}"/>
-<g class="r" {delay(1.05)}>
-  <text x="36" y="30" font-family="{MONO}" font-size="10.5" letter-spacing="1.6" fill="{MUTED}">STACK</text>
-  <text xml:space="preserve" x="36" y="58" font-family="{SANS}" font-size="14.5" fill="{INK}">{line_markup}</text>
+<defs>
+  <clipPath id="stackClip"><rect width="{W:.0f}" height="{h:.0f}" rx="14"/></clipPath>
+  <linearGradient id="stackShimmer" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="880" y2="0">
+    <stop offset="0" stop-color="{celeste}" stop-opacity="0"/>
+    <stop offset=".42" stop-color="{celeste}" stop-opacity="0"/>
+    <stop offset=".5" stop-color="{celeste_soft}" stop-opacity="0.85"/>
+    <stop offset=".58" stop-color="{celeste}" stop-opacity="0"/>
+    <stop offset="1" stop-color="{celeste}" stop-opacity="0"/>
+    <animateTransform attributeName="gradientTransform" type="translate" values="-880 0;880 0;880 0"
+      keyTimes="0;.42;1" dur="8s" begin="1.8s" repeatCount="indefinite"/>
+  </linearGradient>
+</defs>
+<g clip-path="url(#stackClip)">
+  <rect width="{W:.0f}" height="{h:.0f}" fill="{surface}"/>
+  <rect x="0" y="0" width="{W:.0f}" height="2" fill="url(#stackShimmer)"/>
+</g>
+<g class="r" {delay(1.00)}>
+  <rect class="live" x="36" y="23" width="6" height="6" rx="1.5" fill="{celeste}"/>
+  <text x="50" y="30" font-family="{MONO}" font-size="10.5" letter-spacing="1.6" fill="{muted}">STACK</text>
+  <text xml:space="preserve" x="36" y="58" font-family="{SANS}" font-size="14.5" fill="{ink}">{line_markup}</text>
 </g>
 """
     return svg(
@@ -407,31 +566,31 @@ def main() -> None:
 
     generated: list[Path] = []
 
-    for pos in range(3):
-        p = CARDS_DIR / f"repo-btn-{pos}.svg"
-        write_svg(p, render_repo_button(pos))
-        generated.append(p)
+    for theme, t in THEMES.items():
+        for pos in range(3):
+            p = CARDS_DIR / f"repo-btn-{pos}-{theme}.svg"
+            write_svg(p, render_repo_button(pos, t))
+            generated.append(p)
 
-    stack_path = CARDS_DIR / "stack.svg"
-    write_svg(stack_path, render_stack_bar())
-    generated.append(stack_path)
+        stack_path = CARDS_DIR / f"stack-{theme}.svg"
+        write_svg(stack_path, render_stack_bar(t))
+        generated.append(stack_path)
 
-    for lang in ("es", "en"):
-        hero_path = CARDS_DIR / lang / "hero.svg"
-        write_svg(hero_path, render_hero(lang))
-        generated.append(hero_path)
+        for lang in ("es", "en"):
+            hero_path = CARDS_DIR / lang / f"hero-{theme}.svg"
+            write_svg(hero_path, render_hero(lang, t))
+            generated.append(hero_path)
 
-        for theme in ("dark", "light"):
             title_path = CARDS_DIR / lang / f"title-projects-{theme}.svg"
-            write_svg(title_path, render_section_title(lang, theme))
+            write_svg(title_path, render_section_title(lang, t))
             generated.append(title_path)
 
-        projects = COPY[lang]["projects"]  # type: ignore[assignment]
-        for pos, proj in enumerate(projects):  # type: ignore[arg-type]
-            slug = proj["slug"]
-            p = CARDS_DIR / lang / f"project-{slug}.svg"
-            write_svg(p, render_project_card(pos, proj, logos[slug]))
-            generated.append(p)
+            projects = COPY[lang]["projects"]  # type: ignore[assignment]
+            for pos, proj in enumerate(projects):  # type: ignore[arg-type]
+                slug = proj["slug"]
+                p = CARDS_DIR / lang / f"project-{slug}-{theme}.svg"
+                write_svg(p, render_project_card(pos, proj, logos[slug], t))
+                generated.append(p)
 
     for p in generated:
         print(f"{p.relative_to(ROOT)} ({p.stat().st_size} bytes)")
