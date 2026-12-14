@@ -8,7 +8,9 @@
 @keyframes live{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes ring{0%{opacity:.55;transform:scale(.4)}75%,100%{opacity:0;transform:scale(2.4)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-@keyframes sheen{0%{transform:translateX(-260px) skewX(-22deg)}26%,100%{transform:translateX(460px) skewX(-22deg)}}
+@keyframes sheen0{0%{transform:translateX(-220px) skewX(-22deg)}24%,100%{transform:translateX(1100px) skewX(-22deg)}}
+@keyframes sheen1{0%{transform:translateX(-517.3px) skewX(-22deg)}24%,100%{transform:translateX(802.7px) skewX(-22deg)}}
+@keyframes sheen2{0%{transform:translateX(-814.7px) skewX(-22deg)}24%,100%{transform:translateX(505.3px) skewX(-22deg)}}
 @keyframes heroSheen{0%{transform:translateX(-340px) skewX(-22deg)}20%,100%{transform:translateX(1120px) skewX(-22deg)}}
 @keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes spinCCW{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
@@ -47,7 +49,9 @@
 .live{animation:live 2.4s ease-in-out infinite}
 .rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 4.8s ease-out infinite}
 .fl{transform-box:fill-box;animation:float 4.2s ease-in-out infinite}
-.sh{transform-box:fill-box;animation:sheen 6.5s ease-in-out infinite}
+.sh0{transform-box:fill-box;animation:sheen0 6.5s linear infinite}
+.sh1{transform-box:fill-box;animation:sheen1 6.5s linear infinite}
+.sh2{transform-box:fill-box;animation:sheen2 6.5s linear infinite}
 .hsh{transform-box:fill-box;animation:heroSheen 8s ease-in-out infinite}
 .scw{transform-origin:0 0;animation:spinCW 28s linear infinite}
 .sccw{transform-origin:0 0;animation:spinCCW 20s linear infinite}
@@ -61,7 +65,7 @@
 .d3{opacity:0;animation:drop3 3.6s ease-in infinite}
 @media (prefers-reduced-motion:reduce){
   .r,.f,.p,.dx,.ai,.ro,.live,.fl,.scw,.sccw,.df,.bl,.br,.n,.nu{animation:none!important;opacity:1!important;transform:none!important}
-  .rg,.sh,.hsh,.d1,.d2,.d3{display:none}
+  .rg,.sh0,.sh1,.sh2,.hsh,.d1,.d2,.d3{display:none}
 }
 </style>
 <defs>
@@ -74,7 +78,7 @@
 </defs>
 <g clip-path="url(#btnClip)">
   <rect width="285.333" height="42" fill="#38bdf8"/>
-  <rect class="sh" style="animation-delay:1.80s" x="0" y="-10" width="90" height="62" fill="url(#btnSheen)" transform="translate(-260 0)"/>
+  <rect class="sh0" style="animation-delay:1.91s" x="0" y="-10" width="90" height="62" fill="url(#btnSheen)" transform="translate(-220.0 0)"/>
 </g>
 <g class="r" style="animation-delay:0.75s">
   <text x="22" y="25.5" font-family="'Geist', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="600" font-size="13" fill="#0b1622">Repo</text>

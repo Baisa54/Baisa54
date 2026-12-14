@@ -102,7 +102,9 @@ BASE_CSS = """
 @keyframes live{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes ring{0%{opacity:.55;transform:scale(.4)}75%,100%{opacity:0;transform:scale(2.4)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-@keyframes sheen{0%{transform:translateX(-260px) skewX(-22deg)}26%,100%{transform:translateX(460px) skewX(-22deg)}}
+@keyframes sheen0{0%{transform:translateX(-220px) skewX(-22deg)}24%,100%{transform:translateX(1100px) skewX(-22deg)}}
+@keyframes sheen1{0%{transform:translateX(-517.3px) skewX(-22deg)}24%,100%{transform:translateX(802.7px) skewX(-22deg)}}
+@keyframes sheen2{0%{transform:translateX(-814.7px) skewX(-22deg)}24%,100%{transform:translateX(505.3px) skewX(-22deg)}}
 @keyframes heroSheen{0%{transform:translateX(-340px) skewX(-22deg)}20%,100%{transform:translateX(1120px) skewX(-22deg)}}
 @keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes spinCCW{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
@@ -141,7 +143,9 @@ BASE_CSS = """
 .live{animation:live 2.4s ease-in-out infinite}
 .rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 4.8s ease-out infinite}
 .fl{transform-box:fill-box;animation:float 4.2s ease-in-out infinite}
-.sh{transform-box:fill-box;animation:sheen 6.5s ease-in-out infinite}
+.sh0{transform-box:fill-box;animation:sheen0 6.5s linear infinite}
+.sh1{transform-box:fill-box;animation:sheen1 6.5s linear infinite}
+.sh2{transform-box:fill-box;animation:sheen2 6.5s linear infinite}
 .hsh{transform-box:fill-box;animation:heroSheen 8s ease-in-out infinite}
 .scw{transform-origin:0 0;animation:spinCW 28s linear infinite}
 .sccw{transform-origin:0 0;animation:spinCCW 20s linear infinite}
@@ -155,7 +159,7 @@ BASE_CSS = """
 .d3{opacity:0;animation:drop3 3.6s ease-in infinite}
 @media (prefers-reduced-motion:reduce){
   .r,.f,.p,.dx,.ai,.ro,.live,.fl,.scw,.sccw,.df,.bl,.br,.n,.nu{animation:none!important;opacity:1!important;transform:none!important}
-  .rg,.sh,.hsh,.d1,.d2,.d3{display:none}
+  .rg,.sh0,.sh1,.sh2,.hsh,.d1,.d2,.d3{display:none}
 }
 """
 
@@ -297,15 +301,16 @@ def write_svg(path: Path, content: str) -> None:
     ET.parse(path)
 
 
-def encode_logo_png_b64(path: Path, size: int = 144) -> str:
+def encode_logo_png_b64(path: Path, size: int = 112) -> str:
     with Image.open(path) as img:
         rgba = img.convert("RGBA")
         contained = ImageOps.contain(rgba, (size, size), Image.Resampling.LANCZOS)
         canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         offset = ((size - contained.width) // 2, (size - contained.height) // 2)
         canvas.paste(contained, offset, contained)
+        quantized = canvas.quantize(colors=256, method=Image.Quantize.FASTOCTREE)
         buf = io.BytesIO()
-        canvas.save(buf, format="PNG", optimize=True)
+        quantized.save(buf, format="PNG", optimize=True)
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
@@ -478,7 +483,7 @@ def render_project_card(
 
     h = 224.0
     d_base = 0.65 + pos * 0.12
-    sheen_delay = 1.6 + pos * 0.7
+    sheen_x0 = -220.0 - pos * 297.333
     float_delay = pos * 0.6
 
     if slug == "dmai":
@@ -509,7 +514,7 @@ def render_project_card(
 </defs>
 <g clip-path="url(#cardClip)">
   <rect width="{TILE_W:.3f}" height="{h:.0f}" fill="{surface}"/>
-  <rect class="sh" style="animation-delay:{sheen_delay:.2f}s" x="0" y="-20" width="110" height="{h + 40:.0f}" fill="url(#sheenGrad)" transform="translate(-260 0)"/>
+  <rect class="sh{pos}" style="animation-delay:1.80s" x="0" y="-20" width="110" height="{h + 40:.0f}" fill="url(#sheenGrad)" transform="translate({sheen_x0:.1f} 0)"/>
 </g>
 <g class="r" {delay(d_base)}>
   <g class="fl" style="animation-delay:{float_delay:.2f}s">
@@ -537,7 +542,7 @@ def render_project_card(
 def render_repo_button(pos: int, t: dict[str, object]) -> str:
     h = 42.0
     d_base = 0.75 + pos * 0.12
-    sheen_delay = 1.8 + pos * 0.7
+    sheen_x0 = -220.0 - pos * 297.333
 
     btn_bg = str(t["btn_bg"])
     btn_fg = str(t["btn_fg"])
@@ -556,7 +561,7 @@ def render_repo_button(pos: int, t: dict[str, object]) -> str:
 </defs>
 <g clip-path="url(#btnClip)">
   <rect width="{TILE_W:.3f}" height="{h:.0f}" fill="{btn_bg}"/>
-  <rect class="sh" style="animation-delay:{sheen_delay:.2f}s" x="0" y="-10" width="90" height="{h + 20:.0f}" fill="url(#btnSheen)" transform="translate(-260 0)"/>
+  <rect class="sh{pos}" style="animation-delay:1.91s" x="0" y="-10" width="90" height="{h + 20:.0f}" fill="url(#btnSheen)" transform="translate({sheen_x0:.1f} 0)"/>
 </g>
 <g class="r" {delay(d_base)}>
   <text x="22" y="25.5" font-family="{SANS}" font-weight="600" font-size="13" fill="{btn_fg}">Repo</text>
@@ -656,8 +661,8 @@ def main() -> None:
         shutil.rmtree(CARDS_DIR)
     CARDS_DIR.mkdir(parents=True, exist_ok=True)
 
-    dmai_uri = encode_logo_png_b64(ASSETS_DIR / "dmai_logo.png", size=144)
-    molino_uri = encode_logo_png_b64(ASSETS_DIR / "molino_logo.png", size=144)
+    dmai_uri = encode_logo_png_b64(ASSETS_DIR / "dmai_logo.png", size=112)
+    molino_uri = encode_logo_png_b64(ASSETS_DIR / "molino_logo.png", size=112)
     logos: dict[str, str | None] = {
         "dmai": dmai_uri,
         "molino": molino_uri,
