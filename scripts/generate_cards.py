@@ -98,10 +98,17 @@ BASE_CSS = """
 @keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
 @keyframes drawx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes arrowin{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes roll{from{transform:translateY(105px)}to{transform:none}}
 @keyframes live{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes ring{0%{opacity:.55;transform:scale(.4)}75%,100%{opacity:0;transform:scale(2.4)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @keyframes sheen{0%{transform:translateX(-260px) skewX(-22deg)}26%,100%{transform:translateX(460px) skewX(-22deg)}}
+@keyframes heroSheen{0%{transform:translateX(-340px) skewX(-22deg)}20%,100%{transform:translateX(1120px) skewX(-22deg)}}
+@keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinCCW{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes dashflow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes breath{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(3.5px)}}
 @keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(2.5px,-2.5px)}}
 @keyframes drop1{
@@ -130,18 +137,25 @@ BASE_CSS = """
 .p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s ease-out both}
 .dx{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:drawx .8s cubic-bezier(.2,.7,.2,1) both}
 .ai{opacity:0;transform-box:fill-box;animation:arrowin .6s cubic-bezier(.2,.7,.2,1) both}
+.ro{transform-box:fill-box;animation:roll .85s cubic-bezier(.15,.8,.2,1) both}
 .live{animation:live 2.4s ease-in-out infinite}
 .rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 4.8s ease-out infinite}
 .fl{transform-box:fill-box;animation:float 4.2s ease-in-out infinite}
 .sh{transform-box:fill-box;animation:sheen 6.5s ease-in-out infinite}
+.hsh{transform-box:fill-box;animation:heroSheen 8s ease-in-out infinite}
+.scw{transform-origin:0 0;animation:spinCW 28s linear infinite}
+.sccw{transform-origin:0 0;animation:spinCCW 20s linear infinite}
+.df{animation:dashflow 2.2s linear infinite}
+.bl{animation:blink 1.15s steps(1) infinite}
+.br{animation:breath 3.8s ease-in-out infinite}
 .n{transform-box:fill-box;animation:nudge 2s ease-in-out infinite}
 .nu{transform-box:fill-box;animation:nudgeup 2s ease-in-out infinite}
 .d1{opacity:0;animation:drop1 3.6s ease-in infinite}
 .d2{opacity:0;animation:drop2 3.6s ease-in infinite}
 .d3{opacity:0;animation:drop3 3.6s ease-in infinite}
 @media (prefers-reduced-motion:reduce){
-  .r,.f,.p,.dx,.ai,.live,.fl,.n,.nu{animation:none!important;opacity:1!important;transform:none!important}
-  .rg,.sh,.d1,.d2,.d3{display:none}
+  .r,.f,.p,.dx,.ai,.ro,.live,.fl,.scw,.sccw,.df,.bl,.br,.n,.nu{animation:none!important;opacity:1!important;transform:none!important}
+  .rg,.sh,.hsh,.d1,.d2,.d3{display:none}
 }
 """
 
@@ -326,29 +340,90 @@ def render_hero(lang: str, t: dict[str, object]) -> str:
     muted = str(t["muted"])
     rule = str(t["rule"])
     celeste = str(t["celeste"])
+    celeste_soft = str(t["celeste_soft"])
+    sheen_color = str(t["sheen_color"])
+    hero_sheen_opacity = f"{float(str(t['sheen_opacity'])) * 0.75:.3f}"
 
     body = f"""
 <defs>
-  <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
+  <clipPath id="heroClip"><rect width="{W:.0f}" height="{h:.0f}" rx="14"/></clipPath>
+  <clipPath id="slot1"><rect x="30" y="54" width="460" height="104"/></clipPath>
+  <clipPath id="slot2"><rect x="30" y="138" width="460" height="100"/></clipPath>
+  <linearGradient id="heroSheen" x1="0" x2="1">
+    <stop offset="0" stop-color="{sheen_color}" stop-opacity="0"/>
+    <stop offset=".5" stop-color="{sheen_color}" stop-opacity="{hero_sheen_opacity}"/>
+    <stop offset="1" stop-color="{sheen_color}" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="topBarGrad" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="132" y2="0">
+    <stop offset="0" stop-color="{celeste}"/>
+    <stop offset=".42" stop-color="{celeste}"/>
+    <stop offset=".5" stop-color="{celeste_soft}"/>
+    <stop offset=".58" stop-color="{celeste}"/>
+    <stop offset="1" stop-color="{celeste}"/>
+    <animateTransform attributeName="gradientTransform" type="translate" values="-88 0;88 0;88 0"
+      keyTimes="0;.45;1" dur="5s" begin="0.8s" repeatCount="indefinite"/>
+  </linearGradient>
+  <linearGradient id="shineTop" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
     <stop offset="0" stop-color="{ink}"/><stop offset=".42" stop-color="{ink}"/>
     <stop offset=".5" stop-color="{celeste}"/><stop offset=".58" stop-color="{ink}"/>
     <stop offset="1" stop-color="{ink}"/>
     <animateTransform attributeName="gradientTransform" type="translate" values="-600 0;600 0;600 0"
-      keyTimes="0;.45;1" dur="6s" begin="1.2s" repeatCount="indefinite"/>
+      keyTimes="0;.45;1" dur="6.5s" begin="1.0s" repeatCount="indefinite"/>
+  </linearGradient>
+  <linearGradient id="shineBot" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
+    <stop offset="0" stop-color="{ink}"/><stop offset=".42" stop-color="{ink}"/>
+    <stop offset=".5" stop-color="{celeste}"/><stop offset=".58" stop-color="{ink}"/>
+    <stop offset="1" stop-color="{ink}"/>
+    <animateTransform attributeName="gradientTransform" type="translate" values="-600 0;600 0;600 0"
+      keyTimes="0;.45;1" dur="6.5s" begin="1.8s" repeatCount="indefinite"/>
   </linearGradient>
 </defs>
-<rect width="{W:.0f}" height="{h:.0f}" rx="14" fill="{surface}"/>
-<rect class="dx" {delay(0.05)} x="44" y="16" width="64" height="2" rx="1" fill="{celeste}"/>
+<g clip-path="url(#heroClip)">
+  <rect width="{W:.0f}" height="{h:.0f}" fill="{surface}"/>
+  <rect class="hsh" {delay(2.4)} x="0" y="-20" width="180" height="{h + 40:.0f}" fill="url(#heroSheen)" transform="translate(-340 0)"/>
+</g>
+<rect class="dx" {delay(0.05)} x="44" y="16" width="88" height="2" rx="1" fill="url(#topBarGrad)"/>
 <g class="f" {delay(0.0)}>
   <rect class="live" x="44" y="33" width="8" height="8" rx="2" fill="{celeste}"/>
-  <text x="60" y="41" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{muted}">{eyebrow}</text>
+  <text x="60" y="41" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{muted}">{eyebrow}<tspan class="bl" fill="{celeste}">_</tspan></text>
   <text x="814" y="41" text-anchor="end" font-family="{MONO}" font-size="11.5" letter-spacing="1.2" fill="{muted}">BAISA54</text>
   <circle class="rg" cx="830" cy="37" r="4" fill="none" stroke="{celeste}" stroke-width="1.4"/>
   <circle class="live" cx="830" cy="37" r="3" fill="{celeste}"/>
 </g>
-<text class="r" {delay(0.12)} x="40" y="144" font-family="{SERIF}" font-size="96" letter-spacing="-2.2" fill="{ink}">Salvador</text>
-<text class="r" {delay(0.24)} x="40" y="224" font-family="{SERIF}" font-style="italic" font-size="96" letter-spacing="-2.2" fill="url(#shine)">Baez</text>
-<text class="r" {delay(0.38)} x="44" y="260" font-family="{SANS}" font-size="15.5" fill="{ink_soft}">{subtitle}</text>
+<g clip-path="url(#slot1)">
+  <text class="ro" {delay(0.08)} x="40" y="144" font-family="{SERIF}" font-size="96" letter-spacing="-2.2" fill="url(#shineTop)">Salvador</text>
+</g>
+<g clip-path="url(#slot2)">
+  <text class="ro" {delay(0.22)} x="40" y="224" font-family="{SERIF}" font-style="italic" font-size="96" letter-spacing="-2.2" fill="url(#shineBot)">Baez</text>
+</g>
+<rect class="dx" {delay(0.55)} x="42" y="236" width="156" height="1.5" rx="0.75" fill="{celeste}" opacity="0.75"/>
+<text class="r" {delay(0.42)} x="44" y="264" font-family="{SANS}" font-size="15.5" fill="{ink_soft}">{subtitle}</text>
+<g class="f" {delay(0.35)}>
+  <g transform="translate(724 118)">
+    <line class="df" x1="-52.5" y1="-12.8" x2="-82" y2="-20" stroke="{celeste}" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 5"/>
+    <circle class="live" style="animation-delay:0.2s" cx="-82" cy="-20" r="2.5" fill="{celeste}"/>
+    <line class="df" style="animation-delay:-0.7s" x1="-49.8" y1="20.8" x2="-72" y2="30" stroke="{celeste}" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 5"/>
+    <circle class="live" style="animation-delay:1.0s" cx="-72" cy="30" r="2.5" fill="{celeste}"/>
+    <line class="df" style="animation-delay:-1.4s" x1="53.8" y1="-4.1" x2="78" y2="-6" stroke="{celeste}" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 5"/>
+    <circle class="live" style="animation-delay:1.7s" cx="78" cy="-6" r="2.5" fill="{celeste}"/>
+    <g class="scw">
+      <circle cx="0" cy="0" r="54" fill="none" stroke="{rule}" stroke-width="1.1" stroke-dasharray="4 6"/>
+      <circle cx="54" cy="0" r="3" fill="{celeste}"/>
+    </g>
+    <g class="sccw">
+      <circle cx="0" cy="0" r="36" fill="none" stroke="{celeste}" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="16 10 4 10"/>
+      <circle cx="-36" cy="0" r="2.2" fill="{celeste_soft}"/>
+    </g>
+    <g class="br">
+      <polygon points="0,-20 17.3,-10 17.3,10 0,20 -17.3,10 -17.3,-10" fill="none" stroke="{celeste}" stroke-width="1.1"/>
+      <polygon points="0,-11 9.5,5.5 -9.5,5.5" fill="none" stroke="{celeste_soft}" stroke-width="0.9"/>
+      <line x1="0" y1="-11" x2="0" y2="-20" stroke="{celeste}" stroke-opacity="0.55" stroke-width="0.8"/>
+      <line x1="9.5" y1="5.5" x2="17.3" y2="10" stroke="{celeste}" stroke-opacity="0.55" stroke-width="0.8"/>
+      <line x1="-9.5" y1="5.5" x2="-17.3" y2="10" stroke="{celeste}" stroke-opacity="0.55" stroke-width="0.8"/>
+      <circle cx="0" cy="0" r="2.2" fill="{celeste}"/>
+    </g>
+  </g>
+</g>
 <g class="f" {delay(0.45)}>
   <line class="dx" {delay(0.45)} x1="684" y1="194" x2="836" y2="194" stroke="{rule}" stroke-width="1"/>
   <text x="836" y="216" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{muted}">{meta[0]}</text>
