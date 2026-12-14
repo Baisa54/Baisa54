@@ -148,7 +148,7 @@ BASE_CSS = """
 COPY: dict[str, dict[str, object]] = {
     "es": {
         "eyebrow": "SISTEMAS · UNLU",
-        "subtitle": "Backend, sistemas multi-agente y aplicaciones web.",
+        "subtitle": "Backend, sistemas distribuidos, IA y aplicaciones web.",
         "meta": [
             "MERCEDES, BUENOS AIRES",
             "34°39′S  59°25′W",
@@ -179,7 +179,7 @@ COPY: dict[str, dict[str, object]] = {
     },
     "en": {
         "eyebrow": "INFO SYSTEMS · UNLU",
-        "subtitle": "Backend, multi-agent AI, and web applications.",
+        "subtitle": "Backend, distributed systems, AI, and web applications.",
         "meta": [
             "BUENOS AIRES, ARGENTINA",
             "34°39′S  59°25′W",
@@ -210,16 +210,18 @@ COPY: dict[str, dict[str, object]] = {
     },
 }
 
-STACK_ITEMS = [
-    "Python",
-    "Java",
-    "TypeScript",
-    "React",
-    "FastAPI",
-    "Spring Boot",
-    "Docker",
-    "Kubernetes",
-]
+STACK_ROWS: dict[str, list[tuple[str, list[str]]]] = {
+    "es": [
+        ("LENGUAJES", ["Python", "Java", "TypeScript", "JavaScript", "PHP", "C", "C++", "Solidity", "CUDA"]),
+        ("WEB & APIS", ["FastAPI", "Spring Boot", "React", "Tailwind", "Twig", "gRPC", "WebSockets", "Foundry"]),
+        ("INFRA & DATOS", ["PostgreSQL", "MySQL", "RabbitMQ", "Docker", "Kubernetes", "GKE", "Terraform", "Nginx"]),
+    ],
+    "en": [
+        ("LANGUAGES", ["Python", "Java", "TypeScript", "JavaScript", "PHP", "C", "C++", "Solidity", "CUDA"]),
+        ("WEB & APIS", ["FastAPI", "Spring Boot", "React", "Tailwind", "Twig", "gRPC", "WebSockets", "Foundry"]),
+        ("INFRA & DATA", ["PostgreSQL", "MySQL", "RabbitMQ", "Docker", "Kubernetes", "GKE", "Terraform", "Nginx"]),
+    ],
+}
 
 
 def font_face(keys: list[str]) -> str:
@@ -500,24 +502,44 @@ def render_repo_button(pos: int, t: dict[str, object]) -> str:
     )
 
 
-def render_stack_bar(t: dict[str, object]) -> str:
-    h = 84.0
+def render_stack_bar(lang: str, t: dict[str, object]) -> str:
+    h = 166.0
     surface = str(t["surface"])
     ink = str(t["ink"])
     muted = str(t["muted"])
+    rule = str(t["rule"])
     sep = str(t["sep"])
     celeste = str(t["celeste"])
     celeste_soft = str(t["celeste_soft"])
 
-    parts: list[str] = []
-    for i, item in enumerate(STACK_ITEMS):
-        if i > 0:
-            parts.append(f'<tspan fill="{sep}">  /  </tspan>')
-        parts.append(
-            f'<tspan class="f" style="animation-delay:{1.05 + i * 0.08:.2f}s">{escape(item)}</tspan>'
-        )
-    line_markup = "".join(parts)
+    rows = STACK_ROWS[lang]
+    row_ys = (74, 110, 146)
+    divider_ys = (92, 128)
 
+    rows_svg: list[str] = []
+    item_idx = 0
+    for r_idx, ((label, items), y) in enumerate(zip(rows, row_ys)):
+        parts: list[str] = []
+        for j, item in enumerate(items):
+            if j > 0:
+                parts.append(f'<tspan fill="{sep}"> / </tspan>')
+            parts.append(
+                f'<tspan class="f" style="animation-delay:{1.06 + item_idx * 0.04:.2f}s">{escape(item)}</tspan>'
+            )
+            item_idx += 1
+        line_markup = "".join(parts)
+        rows_svg.append(
+            f'<text class="f" {delay(1.02 + r_idx * 0.08)} x="36" y="{y}" font-family="{MONO}" '
+            f'font-size="10.5" letter-spacing="1.2" fill="{celeste}">{escape(label)}</text>'
+            f'<text xml:space="preserve" x="166" y="{y}" font-family="{SANS}" font-size="13.5" fill="{ink}">{line_markup}</text>'
+        )
+
+    dividers_svg = "".join(
+        f'<line class="dx" {delay(1.05 + idx * 0.06)} x1="36" y1="{dy}" x2="844" y2="{dy}" stroke="{rule}" stroke-width="1"/>'
+        for idx, dy in enumerate(divider_ys)
+    )
+
+    all_items = [item for _, items in rows for item in items]
     body = f"""
 <defs>
   <clipPath id="stackClip"><rect width="{W:.0f}" height="{h:.0f}" rx="14"/></clipPath>
@@ -535,10 +557,13 @@ def render_stack_bar(t: dict[str, object]) -> str:
   <rect width="{W:.0f}" height="{h:.0f}" fill="{surface}"/>
   <rect x="0" y="0" width="{W:.0f}" height="2" fill="url(#stackShimmer)"/>
 </g>
-<g class="r" {delay(1.00)}>
+<g class="r" {delay(0.98)}>
   <rect class="live" x="36" y="23" width="6" height="6" rx="1.5" fill="{celeste}"/>
   <text x="50" y="30" font-family="{MONO}" font-size="10.5" letter-spacing="1.6" fill="{muted}">STACK</text>
-  <text xml:space="preserve" x="36" y="58" font-family="{SANS}" font-size="14.5" fill="{ink}">{line_markup}</text>
+  <text x="844" y="30" text-anchor="end" font-family="{MONO}" font-size="10" letter-spacing="0.6" fill="{muted}">cerberus-paw · hydra-sip · chimera-sdypp</text>
+  <line class="dx" {delay(1.02)} x1="36" y1="44" x2="844" y2="44" stroke="{rule}" stroke-width="1"/>
+  {dividers_svg}
+  {''.join(rows_svg)}
 </g>
 """
     return svg(
@@ -546,7 +571,7 @@ def render_stack_bar(t: dict[str, object]) -> str:
         h,
         body,
         ["sans", "mono"],
-        "Stack: " + ", ".join(STACK_ITEMS),
+        "Stack: " + ", ".join(all_items),
         bottom=0.0,
     )
 
@@ -572,10 +597,6 @@ def main() -> None:
             write_svg(p, render_repo_button(pos, t))
             generated.append(p)
 
-        stack_path = CARDS_DIR / f"stack-{theme}.svg"
-        write_svg(stack_path, render_stack_bar(t))
-        generated.append(stack_path)
-
         for lang in ("es", "en"):
             hero_path = CARDS_DIR / lang / f"hero-{theme}.svg"
             write_svg(hero_path, render_hero(lang, t))
@@ -591,6 +612,10 @@ def main() -> None:
                 p = CARDS_DIR / lang / f"project-{slug}-{theme}.svg"
                 write_svg(p, render_project_card(pos, proj, logos[slug], t))
                 generated.append(p)
+
+            stack_path = CARDS_DIR / lang / f"stack-{theme}.svg"
+            write_svg(stack_path, render_stack_bar(lang, t))
+            generated.append(stack_path)
 
     for p in generated:
         print(f"{p.relative_to(ROOT)} ({p.stat().st_size} bytes)")
