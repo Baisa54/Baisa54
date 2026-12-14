@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="94" viewBox="0 0 900 94" role="img" aria-label="Tech Stack: Python, Java, TypeScript, React, FastAPI, Spring Boot, Tailwind, Docker, Kubernetes">
+  <defs>
+    <linearGradient id="stackBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f6f8fa"/>
+      <stop offset="100%" stop-color="#eef2f6"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="8" width="888" height="80" rx="14" fill="url(#stackBg)" stroke="#d8dee4" stroke-width="1"/>
+  <text x="24" y="29" fill="#9a6700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" letter-spacing="1.6">STACK</text>
+  <rect x="24.0" y="43" width="75" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="61.5" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Python</text>
+  <rect x="109.2" y="43" width="61" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="139.8" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Java</text>
+  <rect x="180.5" y="43" width="104" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="232.5" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">TypeScript</text>
+  <rect x="294.8" y="43" width="68" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="328.8" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">React</text>
+  <rect x="373.0" y="43" width="82" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="414.0" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">FastAPI</text>
+  <rect x="465.2" y="43" width="111" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="520.8" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Spring Boot</text>
+  <rect x="586.5" y="43" width="90" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="631.5" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Tailwind</text>
+  <rect x="686.8" y="43" width="75" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="724.2" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Docker</text>
+  <rect x="772.0" y="43" width="104" height="28" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/><text x="824.0" y="61" text-anchor="middle" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Kubernetes</text>
+</svg>

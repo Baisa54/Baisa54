@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="148" viewBox="0 0 900 148" role="img" aria-label="Salvador Baez — Information Systems Student  ·  Backend, AI &amp; Web">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6f8fa"/>
+      <stop offset="100%" stop-color="#eef2f6"/>
+    </linearGradient>
+    <radialGradient id="heroGlow" cx="88%" cy="18%" r="52%">
+      <stop offset="0%" stop-color="#d4a843" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#d4a843" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      @keyframes fadeUp {
+        from { opacity: 0.92; transform: translateY(3px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .hero-content { animation: fadeUp 0.55s ease-out both; }
+    </style>
+  </defs>
+  <rect x="6" y="4" width="888" height="138" rx="16" fill="url(#heroBg)" stroke="#d8dee4" stroke-width="1"/>
+  <rect x="6" y="4" width="888" height="138" rx="16" fill="url(#heroGlow)"/>
+  <line x1="28" y1="4.5" x2="112" y2="4.5" stroke="#9a6700" stroke-width="2" stroke-linecap="round"/>
+  <g class="hero-content">
+    <text x="32" y="38" fill="#9a6700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" letter-spacing="1.8">BAISA54  ·  UNLU</text>
+    <text x="32" y="80" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.8">Salvador Baez</text>
+    <text x="32" y="109" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400">Information Systems Student  ·  Backend, AI &amp; Web</text>
+    <rect x="760" y="24" width="112" height="26" rx="13" fill="rgba(198,144,38,0.10)" stroke="rgba(154,103,0,0.28)" stroke-width="1"/>
+    <text x="816.0" y="41" text-anchor="middle" fill="#9a6700" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" letter-spacing="0.9">ARGENTINA</text>
+  </g>
+</svg>
