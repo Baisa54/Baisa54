@@ -41,6 +41,9 @@ THEMES: dict[str, dict[str, object]] = {
         "title_fg": "#edf6ff",
         "title_italic": "#38bdf8",
         "dmai_tile": "#0d141d",
+        "page_bg": "#0d1117",
+        "badge_bg": "#38bdf8",
+        "badge_fg": "#0b1622",
         "btn_bg": "#38bdf8",
         "btn_fg": "#0b1622",
         "btn_arrow": "#0b1622",
@@ -66,6 +69,9 @@ THEMES: dict[str, dict[str, object]] = {
         "title_fg": "#0d1b2a",
         "title_italic": "#0284c7",
         "dmai_tile": "#0f172a",
+        "page_bg": "#ffffff",
+        "badge_bg": "#0c3554",
+        "badge_fg": "#eaf4fc",
         "btn_bg": "#0c3554",
         "btn_fg": "#eaf4fc",
         "btn_arrow": "#7dd3fc",
@@ -382,7 +388,7 @@ def write_svg(path: Path, content: str) -> None:
     ET.parse(path)
 
 
-def encode_logo_png_b64(path: Path, size: int = 112) -> str:
+def encode_logo_png_b64(path: Path, size: int = 192) -> str:
     with Image.open(path) as img:
         rgba = img.convert("RGBA")
         contained = ImageOps.contain(rgba, (size, size), Image.Resampling.LANCZOS)
@@ -395,10 +401,10 @@ def encode_logo_png_b64(path: Path, size: int = 112) -> str:
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def champagne_icon(x: int, y: int, size: int = 66) -> str:
+def champagne_icon(x: float, y: float, size: float = 66) -> str:
     scale = size / 64.0
     return (
-        f'<g transform="translate({x} {y}) scale({scale:.6f})">'
+        f'<g transform="translate({x:.2f} {y:.2f}) scale({scale:.6f})">'
         '<rect width="64" height="64" rx="14" fill="#14161d"/>'
         '<polygon points="32,12 37,21 27,21" fill="#e5c158"/>'
         '<polygon points="22,27 27,36 17,36" fill="#e5c158"/>'
@@ -548,45 +554,50 @@ def render_project_card(
 ) -> str:
     slug = proj["slug"]
     title = escape(proj["title"])
-    desc_lines = wrap(proj["desc"], 33)
-    meta = escape(proj["meta"])
     proj_colors = t["proj_colors"]  # type: ignore[assignment]
     color = str(proj_colors[slug])  # type: ignore[index]
 
     surface = str(t["surface"])
     ink = str(t["ink"])
-    ink_soft = str(t["ink_soft"])
-    muted = str(t["muted"])
     celeste = str(t["celeste"])
     sheen_color = str(t["sheen_color"])
     sheen_opacity = str(t["sheen_opacity"])
     dmai_tile = str(t["dmai_tile"])
+    page_bg = str(t["page_bg"])
+    badge_bg = str(t["badge_bg"])
+    badge_fg = str(t["badge_fg"])
 
-    h = 224.0
+    top_pad = 14.0
+    card_h = 204.0
+    total_h = top_pad + card_h  # 218.0
     d_base = 0.65 + pos * 0.12
     sheen_x0 = -220.0 - pos * 297.333
     float_delay = pos * 0.6
 
     if slug == "dmai":
         logo_inner = (
-            f'<rect x="22" y="22" width="66" height="66" rx="14" fill="{dmai_tile}"/>'
-            f'<image x="27" y="27" width="56" height="56" href="{logo_uri}" preserveAspectRatio="xMidYMid meet"/>'
+            f'<rect x="90.67" y="42" width="104" height="104" rx="22" fill="{dmai_tile}"/>'
+            f'<image x="96.67" y="48" width="92" height="92" href="{logo_uri}" preserveAspectRatio="xMidYMid meet"/>'
         )
     elif slug == "molino":
         logo_inner = (
-            f'<image x="22" y="22" width="66" height="66" href="{logo_uri}" preserveAspectRatio="xMidYMid meet"/>'
+            f'<image x="90.67" y="42" width="104" height="104" href="{logo_uri}" preserveAspectRatio="xMidYMid meet"/>'
         )
     else:
-        logo_inner = champagne_icon(22, 22, 66)
+        logo_inner = champagne_icon(90.67, 42, 104)
 
-    desc_svg = "".join(
-        f'<text x="22" y="{150 + i * 20}" font-family="{SANS}" font-size="13.5" fill="{ink_soft}">{escape(line)}</text>'
-        for i, line in enumerate(desc_lines)
-    )
+    badge_svg = ""
+    if slug == "dmai":
+        badge_svg = (
+            f'<g class="p" {delay(d_base + 0.12)}>'
+            f'<rect x="90.67" y="2" width="104" height="24" rx="12" fill="{badge_bg}" stroke="{page_bg}" stroke-width="2.5"/>'
+            f'<text x="142.67" y="17.5" text-anchor="middle" font-family="{MONO}" font-size="10.5" font-weight="600" letter-spacing="1.1" fill="{badge_fg}">CACIC 2026</text>'
+            "</g>"
+        )
 
     body = f"""
 <defs>
-  <clipPath id="cardClip"><rect width="{TILE_W:.3f}" height="{h:.0f}" rx="14"/></clipPath>
+  <clipPath id="cardClip"><rect x="0" y="14" width="{TILE_W:.3f}" height="{card_h:.0f}" rx="14"/></clipPath>
   <linearGradient id="sheenGrad" x1="0" x2="1">
     <stop offset="0" stop-color="{sheen_color}" stop-opacity="0"/>
     <stop offset=".5" stop-color="{sheen_color}" stop-opacity="{sheen_opacity}"/>
@@ -594,26 +605,25 @@ def render_project_card(
   </linearGradient>
 </defs>
 <g clip-path="url(#cardClip)">
-  <rect width="{TILE_W:.3f}" height="{h:.0f}" fill="{surface}"/>
-  <rect class="sh{pos}" style="animation-delay:1.80s" x="0" y="-20" width="110" height="{h + 40:.0f}" fill="url(#sheenGrad)" transform="translate({sheen_x0:.1f} 0)"/>
+  <rect x="0" y="14" width="{TILE_W:.3f}" height="{card_h:.0f}" fill="{surface}"/>
+  <rect class="sh{pos}" style="animation-delay:1.80s" x="0" y="0" width="110" height="232" fill="url(#sheenGrad)" transform="translate({sheen_x0:.1f} 0)"/>
 </g>
+{badge_svg}
 <g class="r" {delay(d_base)}>
   <g class="fl" style="animation-delay:{float_delay:.2f}s">
     {logo_inner}
   </g>
-  <text class="nu" {delay(d_base + 0.6)} x="263" y="38" text-anchor="end" font-family="{MONO}" font-size="15" fill="{celeste}">&#8599;</text>
-  <rect class="p" {delay(d_base + 0.15)} x="22" y="114" width="8" height="8" rx="2" fill="{color}"/>
-  <text x="38" y="124" font-family="{SANS}" font-weight="600" font-size="18" letter-spacing="-0.2" fill="{ink}">{title}</text>
-  {desc_svg}
-  <text x="22" y="204" font-family="{MONO}" font-size="11" fill="{muted}">{meta}</text>
+  <text class="nu" {delay(d_base + 0.6)} x="263" y="42" text-anchor="end" font-family="{MONO}" font-size="15" fill="{celeste}">&#8599;</text>
+  <text x="142.67" y="180" text-anchor="middle" font-family="{SANS}" font-weight="600" font-size="21" letter-spacing="-0.3" fill="{ink}">{title}</text>
+  <rect class="dx" {delay(d_base + 0.18)} x="128.67" y="193" width="28" height="3" rx="1.5" fill="{color}"/>
 </g>
 """
     return svg(
         TILE_W,
-        h,
+        total_h,
         body,
-        ["sans", "sans-b", "mono"],
-        f"{proj['title']}: {proj['desc']}",
+        ["sans-b", "mono"],
+        f"{proj['title']}",
         left=4.0 * pos,
         right=8.0 - 4.0 * pos,
         bottom=8.0,
@@ -789,8 +799,8 @@ def main() -> None:
         shutil.rmtree(CARDS_DIR)
     CARDS_DIR.mkdir(parents=True, exist_ok=True)
 
-    dmai_uri = encode_logo_png_b64(ASSETS_DIR / "dmai_logo.png", size=112)
-    molino_uri = encode_logo_png_b64(ASSETS_DIR / "molino_logo.png", size=112)
+    dmai_uri = encode_logo_png_b64(ASSETS_DIR / "dmai_logo.png", size=192)
+    molino_uri = encode_logo_png_b64(ASSETS_DIR / "molino_logo.png", size=192)
     logos: dict[str, str | None] = {
         "dmai": dmai_uri,
         "molino": molino_uri,
