@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import io
+import re
 import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -20,6 +21,7 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
+ICONS_DIR = ASSETS_DIR / "icons"
 FONTS_DIR = ROOT / "fonts"
 CARDS_DIR = ROOT / "cards"
 
@@ -228,16 +230,94 @@ COPY: dict[str, dict[str, object]] = {
     },
 }
 
-STACK_ROWS: dict[str, list[tuple[str, list[str]]]] = {
+STACK_ROWS: dict[str, list[tuple[str, list[tuple[str, str, str | None]]]]] = {
     "es": [
-        ("LENGUAJES", ["Python", "Java", "TypeScript", "JavaScript", "PHP", "C", "C++", "Solidity", "CUDA"]),
-        ("WEB & APIS", ["FastAPI", "Spring Boot", "React", "Tailwind", "Twig", "gRPC", "WebSockets", "Foundry"]),
-        ("INFRA & DATOS", ["PostgreSQL", "MySQL", "RabbitMQ", "Docker", "Kubernetes", "GKE", "Terraform", "Nginx"]),
+        (
+            "LENGUAJES",
+            [
+                ("python", "Python", None),
+                ("java", "Java", None),
+                ("typescript", "TypeScript", None),
+                ("javascript", "JavaScript", None),
+                ("php", "PHP", None),
+                ("c", "C", None),
+                ("cplusplus", "C++", None),
+                ("solidity", "Solidity", "ink"),
+                ("nvidia", "CUDA", "#76B900"),
+            ],
+        ),
+        (
+            "WEB & APIS",
+            [
+                ("fastapi", "FastAPI", None),
+                ("spring", "Spring Boot", None),
+                ("react", "React", None),
+                ("tailwindcss", "Tailwind CSS", None),
+                ("vitejs", "Vite", None),
+                ("html5", "HTML5", None),
+                ("grpc", "gRPC", None),
+                ("ethereum", "Foundry / Web3", "#627EEA"),
+            ],
+        ),
+        (
+            "INFRA & DATOS",
+            [
+                ("postgresql", "PostgreSQL", None),
+                ("mysql", "MySQL", None),
+                ("rabbitmq", "RabbitMQ", None),
+                ("docker", "Docker", None),
+                ("kubernetes", "Kubernetes", None),
+                ("googlecloud", "Google Cloud / GKE", None),
+                ("terraform", "Terraform", None),
+                ("nginx", "Nginx", None),
+                ("bash", "Bash", None),
+                ("git", "Git", None),
+            ],
+        ),
     ],
     "en": [
-        ("LANGUAGES", ["Python", "Java", "TypeScript", "JavaScript", "PHP", "C", "C++", "Solidity", "CUDA"]),
-        ("WEB & APIS", ["FastAPI", "Spring Boot", "React", "Tailwind", "Twig", "gRPC", "WebSockets", "Foundry"]),
-        ("INFRA & DATA", ["PostgreSQL", "MySQL", "RabbitMQ", "Docker", "Kubernetes", "GKE", "Terraform", "Nginx"]),
+        (
+            "LANGUAGES",
+            [
+                ("python", "Python", None),
+                ("java", "Java", None),
+                ("typescript", "TypeScript", None),
+                ("javascript", "JavaScript", None),
+                ("php", "PHP", None),
+                ("c", "C", None),
+                ("cplusplus", "C++", None),
+                ("solidity", "Solidity", "ink"),
+                ("nvidia", "CUDA", "#76B900"),
+            ],
+        ),
+        (
+            "WEB & APIS",
+            [
+                ("fastapi", "FastAPI", None),
+                ("spring", "Spring Boot", None),
+                ("react", "React", None),
+                ("tailwindcss", "Tailwind CSS", None),
+                ("vitejs", "Vite", None),
+                ("html5", "HTML5", None),
+                ("grpc", "gRPC", None),
+                ("ethereum", "Foundry / Web3", "#627EEA"),
+            ],
+        ),
+        (
+            "INFRA & DATA",
+            [
+                ("postgresql", "PostgreSQL", None),
+                ("mysql", "MySQL", None),
+                ("rabbitmq", "RabbitMQ", None),
+                ("docker", "Docker", None),
+                ("kubernetes", "Kubernetes", None),
+                ("googlecloud", "Google Cloud / GKE", None),
+                ("terraform", "Terraform", None),
+                ("nginx", "Nginx", None),
+                ("bash", "Bash", None),
+                ("git", "Git", None),
+            ],
+        ),
     ],
 }
 
@@ -289,7 +369,8 @@ def svg(
     css = font_face(fonts) + BASE_CSS
     safe_label = escape(label)
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{total_w:.3f}" height="{total_h:.0f}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{total_w:.3f}" height="{total_h:.0f}" '
         f'viewBox="0 0 {total_w:.3f} {total_h:.0f}" role="img" aria-label="{safe_label}">'
         f"<title>{safe_label}</title><style>{css}</style>{body}</svg>\n"
     )
@@ -582,44 +663,91 @@ def render_repo_button(pos: int, t: dict[str, object]) -> str:
     )
 
 
+def inline_svg_icon(
+    slug: str,
+    x: int,
+    y: int,
+    size: int,
+    prefix: str,
+    tint: str | None = None,
+    title: str = "",
+) -> str:
+    """Embed a local SVG icon cleanly at (x, y) with prefixed IDs to prevent collisions."""
+    raw = (ICONS_DIR / f"{slug}.svg").read_text(encoding="utf-8")
+    raw = re.sub(r"<\?xml[^>]*\?>", "", raw)
+    raw = re.sub(r"<!DOCTYPE[^>]*>", "", raw)
+    raw = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+
+    m = re.search(r"<svg\b([^>]*)>(.*)</svg>", raw, flags=re.S)
+    if not m:
+        raise ValueError(f"Invalid SVG icon: {slug}")
+    attrs, inner = m.group(1), m.group(2)
+
+    vb_match = re.search(r'viewBox="([^"]+)"', attrs)
+    vb = vb_match.group(1) if vb_match else "0 0 128 128"
+
+    inner = re.sub(r"<title>.*?</title>", "", inner, flags=re.S).strip()
+    inner = inner.replace("xlink:href=", "href=")
+
+    ids = re.findall(r'\bid="([^"]+)"', inner)
+    for old_id in sorted(set(ids), key=len, reverse=True):
+        new_id = f"{prefix}_{old_id}"
+        inner = inner.replace(f'id="{old_id}"', f'id="{new_id}"')
+        inner = inner.replace(f"url(#{old_id})", f"url(#{new_id})")
+        inner = inner.replace(f'href="#{old_id}"', f'href="#{new_id}"')
+
+    fill_attr = f' fill="{tint}"' if tint else ""
+    title_tag = f"<title>{escape(title)}</title>" if title else ""
+    return (
+        f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="{vb}" '
+        f'overflow="visible"{fill_attr}>{title_tag}{inner}</svg>'
+    )
+
+
 def render_stack_bar(lang: str, t: dict[str, object]) -> str:
-    h = 166.0
+    h = 220.0
     surface = str(t["surface"])
     ink = str(t["ink"])
     muted = str(t["muted"])
     rule = str(t["rule"])
-    sep = str(t["sep"])
     celeste = str(t["celeste"])
     celeste_soft = str(t["celeste_soft"])
 
     rows = STACK_ROWS[lang]
-    row_ys = (74, 110, 146)
-    divider_ys = (92, 128)
+    y_icons = (57, 115, 173)
+    y_labels = (77, 135, 193)
+    divider_ys = (102, 160)
 
     rows_svg: list[str] = []
-    item_idx = 0
-    for r_idx, ((label, items), y) in enumerate(zip(rows, row_ys)):
-        parts: list[str] = []
-        for j, item in enumerate(items):
-            if j > 0:
-                parts.append(f'<tspan fill="{sep}"> / </tspan>')
-            parts.append(
-                f'<tspan class="f" style="animation-delay:{1.06 + item_idx * 0.04:.2f}s">{escape(item)}</tspan>'
-            )
-            item_idx += 1
-        line_markup = "".join(parts)
+    icon_idx = 0
+    for r_idx, ((label, items), y_icon, y_lbl) in enumerate(zip(rows, y_icons, y_labels)):
         rows_svg.append(
-            f'<text class="f" {delay(1.02 + r_idx * 0.08)} x="36" y="{y}" font-family="{MONO}" '
+            f'<text class="f" {delay(0.94 + r_idx * 0.08)} x="36" y="{y_lbl}" font-family="{MONO}" '
             f'font-size="10.5" letter-spacing="1.2" fill="{celeste}">{escape(label)}</text>'
-            f'<text xml:space="preserve" x="166" y="{y}" font-family="{SANS}" font-size="13.5" fill="{ink}">{line_markup}</text>'
         )
+        for j, (slug, display_name, tint_spec) in enumerate(items):
+            tint = ink if tint_spec == "ink" else tint_spec
+            ix = 172 + j * 60
+            icon_markup = inline_svg_icon(
+                slug=slug,
+                x=ix,
+                y=y_icon,
+                size=32,
+                prefix=f"ic{icon_idx}",
+                tint=tint,
+                title=display_name,
+            )
+            rows_svg.append(
+                f'<g class="p" style="animation-delay:{0.96 + icon_idx * 0.035:.2f}s">{icon_markup}</g>'
+            )
+            icon_idx += 1
 
     dividers_svg = "".join(
-        f'<line class="dx" {delay(1.05 + idx * 0.06)} x1="36" y1="{dy}" x2="844" y2="{dy}" stroke="{rule}" stroke-width="1"/>'
+        f'<line class="dx" {delay(0.98 + idx * 0.06)} x1="36" y1="{dy}" x2="844" y2="{dy}" stroke="{rule}" stroke-width="1"/>'
         for idx, dy in enumerate(divider_ys)
     )
 
-    all_items = [item for _, items in rows for item in items]
+    all_items = [display_name for _, items in rows for _, display_name, _ in items]
     body = f"""
 <defs>
   <clipPath id="stackClip"><rect width="{W:.0f}" height="{h:.0f}" rx="14"/></clipPath>
@@ -637,11 +765,11 @@ def render_stack_bar(lang: str, t: dict[str, object]) -> str:
   <rect width="{W:.0f}" height="{h:.0f}" fill="{surface}"/>
   <rect x="0" y="0" width="{W:.0f}" height="2" fill="url(#stackShimmer)"/>
 </g>
-<g class="r" {delay(0.98)}>
+<g class="r" {delay(0.92)}>
   <rect class="live" x="36" y="23" width="6" height="6" rx="1.5" fill="{celeste}"/>
   <text x="50" y="30" font-family="{MONO}" font-size="10.5" letter-spacing="1.6" fill="{muted}">STACK</text>
   <text x="844" y="30" text-anchor="end" font-family="{MONO}" font-size="10" letter-spacing="0.6" fill="{muted}">cerberus-paw · hydra-sip · chimera-sdypp</text>
-  <line class="dx" {delay(1.02)} x1="36" y1="44" x2="844" y2="44" stroke="{rule}" stroke-width="1"/>
+  <line class="dx" {delay(0.96)} x1="36" y1="44" x2="844" y2="44" stroke="{rule}" stroke-width="1"/>
   {dividers_svg}
   {''.join(rows_svg)}
 </g>
@@ -650,7 +778,7 @@ def render_stack_bar(lang: str, t: dict[str, object]) -> str:
         W,
         h,
         body,
-        ["sans", "mono"],
+        ["mono"],
         "Stack: " + ", ".join(all_items),
         bottom=0.0,
     )
